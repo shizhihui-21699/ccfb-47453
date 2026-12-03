@@ -16,3 +16,21 @@ node_modules/
 __pycache__/
 .venv/
 venv/
+
+# Java / Gradle / build output
+build/
+.gradle/
+target/
+*.class
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# 运行期本地产物（方案 JSON / 报告）
+lifting-data/
+lifting-home/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store

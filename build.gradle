@@ -1,0 +1,58 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.lifting'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+application {
+    mainClass = 'com.lifting.cli.LiftAssistantCli'
+}
+
+// 项目零外部依赖：测试是自带断言的纯 Java 套件，不依赖 JUnit。
+sourceSets {
+    test {
+        java {
+            srcDirs = ['src/test/java']
+        }
+    }
+}
+
+// 普通 `gradle test` 没有 JUnit 提供者会失败，这里禁用并提供自定义测试任务。
+tasks.named('test') {
+    enabled = false
+}
+
+tasks.register('testAll', JavaExec) {
+    group = 'verification'
+    description = '编译并运行自带断言的测试套件（无需 JUnit）'
+    classpath = sourceSets.test.runtimeClasspath + sourceSets.main.output
+    mainClass = 'com.lifting.test.LiftingTestSuite'
+    jvmArgs '-Dfile.encoding=UTF-8'
+}
+
+tasks.named('check') {
+    dependsOn 'testAll'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+// 让 `gradle run` 能直接读到 data/ 下的示例数据（工作目录默认为项目根）。
+run {
+    workingDir = projectDir
+    jvmArgs '-Dfile.encoding=UTF-8'
+}

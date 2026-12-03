@@ -1,0 +1,41 @@
+{
+  "title": "加氢反应器双机抬吊",
+  "utterance": "反应器重118吨，14m×4.6m×5.2m，重心偏B侧0.6m；就位标高15m；回填土承载力90千帕；A站位(-13,0)对A吊点(-6,0)半径7m；B站位(14,0)对B吊点(6,0)半径8m；初拟夹角100度、2肢、单肢额定30吨、横向间距2.4m；垫板2.0m×2.0m。",
+  "equipment": { "name": "加氢反应器", "weightT": 118.0, "lengthM": 14.0, "widthM": 4.6, "heightM": 5.2, "cgOffsetXM": 0.6 },
+  "target": { "label": "装置区反应器基础", "x": 0.0, "y": 0.0, "elevationM": 15.0 },
+  "site": {
+    "groundBearingKpa": 90.0,
+    "groundType": "碾压回填土",
+    "note": "北侧管廊限制；场地狭窄需双机抬吊",
+    "obstacles": [
+      { "id": "PIPE-RACK", "name": "北侧管廊", "x": 0.0, "y": 7.5, "heightM": 9.0, "radiusM": 1.5 }
+    ]
+  },
+  "mode": "AUTO",
+  "riggingWeightT": 1.0,
+  "hookWeightT": 1.5,
+  "sling": {
+    "kind": "TWO_LEG", "legCount": 2,
+    "includedAngleDeg": 100.0, "angleFromVerticalDeg": null,
+    "slingLengthM": null, "spanM": 2.4,
+    "lugSpanXM": null, "lugSpanYM": null,
+    "wllPerLegT": 30.0
+  },
+  "stands": [],
+  "tandemLegs": [
+    {
+      "label": "A侧(西侧)",
+      "stand": { "id": "PA", "label": "西侧A站位", "x": -13.0, "y": 0.0, "bearingKpa": 90.0,
+        "padLengthM": 2.0, "padWidthM": 2.0, "outriggerHalfXm": null, "outriggerHalfYm": null },
+      "liftPoint": { "id": "LA", "x": -6.0, "y": 0.0 },
+      "radiusM": 7.0, "shareFraction": null
+    },
+    {
+      "label": "B侧(东侧)",
+      "stand": { "id": "PB", "label": "东侧B站位", "x": 14.0, "y": 0.0, "bearingKpa": 90.0,
+        "padLengthM": 2.0, "padWidthM": 2.0, "outriggerHalfXm": null, "outriggerHalfYm": null },
+      "liftPoint": { "id": "LB", "x": 6.0, "y": 0.0 },
+      "radiusM": 8.0, "shareFraction": null
+    }
+  ]
+}

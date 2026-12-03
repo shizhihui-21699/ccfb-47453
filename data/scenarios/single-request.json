@@ -1,0 +1,29 @@
+{
+  "title": "循环水泵房换热器单机吊装",
+  "utterance": "设备重46吨，长7.2米、宽3.0米、高3.6米；就位标高12米；C30混凝土地面，承载力200千帕；站位(0,0)，就位点(10,0)，半径10米；4肢吊索单肢长6米，吊点矩形5.6m×2.0m，单肢额定20吨。",
+  "equipment": { "name": "循环水泵换热器", "weightT": 46.0, "lengthM": 7.2, "widthM": 3.0, "heightM": 3.6, "cgOffsetXM": 0.0 },
+  "target": { "label": "1号泵房1号基础", "x": 10.0, "y": 0.0, "elevationM": 12.0 },
+  "site": {
+    "groundBearingKpa": 200.0,
+    "groundType": "C30混凝土地面",
+    "note": "南侧硬化通道，东侧有临时配电箱",
+    "obstacles": [
+      { "id": "O1", "name": "临时配电箱", "x": 6.0, "y": -3.0, "heightM": 4.0, "radiusM": 0.8 }
+    ]
+  },
+  "mode": "AUTO",
+  "riggingWeightT": 0.8,
+  "hookWeightT": 1.2,
+  "sling": {
+    "kind": "MULTI_LEG", "legCount": 4,
+    "includedAngleDeg": null, "angleFromVerticalDeg": null,
+    "slingLengthM": 6.0, "spanM": null,
+    "lugSpanXM": 5.6, "lugSpanYM": 2.0,
+    "wllPerLegT": 20.0
+  },
+  "stands": [
+    { "id": "S1", "label": "泵房南侧通道站位", "x": 0.0, "y": 0.0, "bearingKpa": 200.0,
+      "padLengthM": null, "padWidthM": null, "outriggerHalfXm": null, "outriggerHalfYm": null }
+  ],
+  "tandemLegs": []
+}

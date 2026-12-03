@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大件吊装方案助手 · 本地替身模型</title>
+<style>
+  :root{
+    --bg:#eef1f5; --panel:#ffffff; --ink:#1c2430; --muted:#667085; --line:#dde3ea;
+    --brand:#111827; --accent:#e07b00; --accent-dark:#b45309;
+    --green:#15803d; --green-bg:#e7f6ec; --red:#b91c1c; --red-bg:#fdecec;
+    --amber:#b45309; --amber-bg:#fdf3e3; --blue:#1d4ed8; --blue-bg:#e8eefc;
+    --gray-bg:#f1f4f8;
+    --radius:10px; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6}
+  header.top{background:linear-gradient(120deg,#0f172a,#1f2937 60%,#3f2d12);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header.top .logo{width:38px;height:38px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}
+  header.top h1{font-size:18px;margin:0;letter-spacing:.5px}
+  header.top .sub{font-size:12px;color:#c7d0dd;margin-top:2px}
+  .badges{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:12px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+  .badge .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:6px;box-shadow:0 0 6px #4ade80}
+  .wrap{max-width:1440px;margin:0 auto;padding:18px 22px 60px;display:grid;grid-template-columns:370px minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:980px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+  .card>h2{font-size:14px;margin:0;padding:12px 16px;border-bottom:1px solid var(--line);background:#fafbfc;display:flex;align-items:center;gap:8px}
+  .card .body{padding:14px 16px}
+  .btn{appearance:none;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;font-size:13px;cursor:pointer;transition:.15s;font-family:inherit}
+  .btn:hover{border-color:var(--accent);color:var(--accent-dark)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  .btn.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .btn.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+  .btn.blue{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .btn.sm{padding:5px 10px;font-size:12px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .scenario-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+  .scenario-grid .btn{padding:10px 6px;text-align:center;line-height:1.35}
+  textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:13px;resize:vertical;line-height:1.7}
+  textarea:focus,input:focus{outline:2px solid rgba(224,123,0,.25);border-color:var(--accent)}
+  input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13px}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mt8{margin-top:8px}.mt12{margin-top:12px}
+  .muted{color:var(--muted);font-size:12px}
+  .plan-list{max-height:340px;overflow:auto}
+  .plan-item{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:flex;flex-direction:column;gap:4px}
+  .plan-item:hover{background:#f8fafc}
+  .plan-item.active{background:#fff7ed;border-left:3px solid var(--accent)}
+  .plan-item .pid{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:var(--muted)}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .tag.DRAFT{background:var(--gray-bg);color:#475467}
+  .tag.SUBMITTED{background:var(--blue-bg);color:var(--blue)}
+  .tag.APPROVED{background:var(--green-bg);color:var(--green)}
+  .tag.REJECTED{background:var(--red-bg);color:var(--red)}
+  .tag.PASS{background:var(--green-bg);color:var(--green)}
+  .tag.WARN{background:var(--amber-bg);color:var(--amber)}
+  .tag.FAIL{background:var(--red-bg);color:var(--red)}
+  .tag.INFO{background:var(--gray-bg);color:#475467}
+  .tag.mode{background:#111827;color:#fff}
+  .empty{border:1px dashed var(--line);border-radius:var(--radius);padding:48px 24px;text-align:center;color:var(--muted);background:#fafbfc}
+  .empty .big{font-size:40px;margin-bottom:10px}
+  .answer{white-space:pre-wrap;background:#101828;color:#e6edf6;border-radius:8px;padding:14px 16px;font-size:13px;line-height:1.75;font-family:inherit;max-height:420px;overflow:auto}
+  .trace{position:relative;margin-left:8px;padding-left:18px;border-left:2px solid var(--line)}
+  .tstep{position:relative;padding:0 0 14px 14px}
+  .tstep::before{content:"";position:absolute;left:-24px;top:4px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+  .tstep.err::before{border-color:var(--red);background:var(--red-bg)}
+  .tstep .thead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tstep .tool{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:700;color:#9a3412}
+  .tstep .ms{font-size:11px;color:var(--muted)}
+  details.io{margin-top:6px}
+  details.io summary{cursor:pointer;font-size:12px;color:var(--blue);user-select:none}
+  details.io pre{background:#0f172a;color:#cbd5e1;border-radius:8px;padding:10px;font-size:11.5px;overflow:auto;max-height:300px;margin:6px 0 0;white-space:pre-wrap;word-break:break-all}
+  table.data{width:100%;border-collapse:collapse;font-size:12.5px;display:block;overflow-x:auto}
+  table.data th,table.data td{border:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+  table.data th{background:#f8fafc;font-weight:600}
+  .ratio-bar{height:8px;background:#e5e7eb;border-radius:99px;min-width:90px;position:relative;overflow:hidden}
+  .ratio-bar>i{display:block;height:100%;border-radius:99px}
+  .check{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px;background:#fff}
+  .check .ct{display:flex;gap:8px;align-items:center;font-weight:600;font-size:13px;margin-bottom:3px}
+  .check .cm{font-size:12.5px;color:#344054}
+  .measures li{margin-bottom:6px}
+  .sync li{margin-bottom:5px;font-size:13px}
+  .events{list-style:none;padding:0;margin:0}
+  .events li{border-left:3px solid var(--line);padding:4px 0 10px 12px;position:relative}
+  .events li::before{content:"";position:absolute;left:-7px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+  .events .meta{font-size:12px;color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:720px){.grid2{grid-template-columns:1fr}}
+  .toast{position:fixed;right:20px;bottom:20px;background:#111827;color:#fff;padding:12px 18px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none;z-index:99;max-width:80vw}
+  .toast.show{opacity:1;transform:none}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  footer.foot{max-width:1440px;margin:0 auto;padding:0 22px 30px;color:var(--muted);font-size:12px}
+  footer.foot b{color:#475467}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="logo">吊</div>
+  <div>
+    <h1>大件吊装方案助手</h1>
+    <div class="sub">口述需求 → 模型调用起重性能工具 → 方案校核与推荐 → 技术负责人确认</div>
+  </div>
+  <div class="badges">
+    <span class="badge"><span class="dot"></span>本地替身模型 · 离线运行</span>
+    <span class="badge">Java 17 · 零外部依赖</span>
+    <span class="badge" id="healthBadge">连接中…</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- 左栏：输入 + 方案列表 -->
+  <div>
+    <div class="card">
+      <h2>🎤 技术员口述录入</h2>
+      <div class="body">
+        <div class="scenario-grid">
+          <button class="btn" onclick="runScenario('single', event)">示例一<br>单机吊装 46t</button>
+          <button class="btn primary" onclick="runScenario('tandem', event)">示例二<br>双机抬吊 118t</button>
+        </div>
+        <textarea id="dictation" placeholder="在此粘贴/输入技术员口述内容，例如：设备重46吨，长7.2米宽3.0米高3.6米，就位标高12米，地基承载力200千帕……"></textarea>
+        <div class="row mt8">
+          <button class="btn primary" id="chatBtn" onclick="runChat()">分析并生成方案</button>
+          <button class="btn sm" onclick="loadCatalog()">查看设备库</button>
+        </div>
+        <div class="muted mt8">两个内置示例分别覆盖：单机工况/吊索/地基/障碍全校核；双机 80% 负荷率上限、吊索夹角整改、垫板加固与同步要求。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 方案库（本地持久化）
+        <button class="btn sm" style="margin-left:auto" onclick="loadPlans()">刷新</button>
+      </h2>
+      <div class="body" style="padding:0">
+        <div class="plan-list" id="planList"><div class="muted" style="padding:14px 16px">加载中…</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右栏：结果 -->
+  <div id="resultPane">
+    <div class="empty">
+      <div class="big">🏗️</div>
+      <div style="font-size:15px;color:#344054;font-weight:600">尚未生成方案</div>
+      <div class="mt8">点击左侧“示例一/示例二”观看完整工具调用与校核流程，<br>或粘贴口述文本后点击“分析并生成方案”。</div>
+    </div>
+  </div>
+</div>
+
+<footer class="foot">
+  <b>校核要点：</b>吊车额定起重量随臂长/作业半径查表插值 · 站位与障碍净空核查 · 双机抬吊每台负荷率≤80%（GB 6067.1）且同步 ·
+  吊索夹角越大单肢受力越大（建议≤60°、硬限90°）· 支腿垫板接地压力≤地基承载力 · 方案须技术负责人审批。
+  内置性能数据为教学示例，正式实施以厂家最新性能表与现场勘察为准。
+</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const TOOL_NAMES = {
+  parse_dictation:'口述结构化解析', crane_capacity:'起重性能查询', recommend_lifting_plan:'方案推荐引擎',
+  sling_check:'吊索受力验算', ground_bearing_check:'地基承载力验算', site_obstacle_check:'场地障碍核查'
+};
+let currentPlan = null;
+let lastTraces = null;
+let lastAnswer = '';
+let lastEvents = [];
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+async function api(path, opts){
+  const resp = await fetch(path, Object.assign({headers:{'Content-Type':'application/json'}}, opts));
+  const text = await resp.text();
+  let data; try{ data = JSON.parse(text); }catch(e){ data = {error:text}; }
+  if(!resp.ok) throw new Error(data.error || ('HTTP '+resp.status));
+  return data;
+}
+function pct(x){ return (x*100).toFixed(1)+'%'; }
+function statusTag(s){ return `<span class="tag ${esc(s)}">${({DRAFT:'草稿',SUBMITTED:'待确认',APPROVED:'已批准',REJECTED:'已驳回'})[s]||esc(s)}</span>`; }
+function checkTag(s){ return `<span class="tag ${esc(s)}">${({PASS:'合格',WARN:'预警',FAIL:'不合格',INFO:'说明'})[s]||esc(s)}</span>`; }
+
+async function health(){
+  try{ const h = await api('/api/health'); document.getElementById('healthBadge').innerHTML='<span class="dot"></span>'+esc(h.model); }
+  catch(e){ document.getElementById('healthBadge').textContent='服务未连接'; }
+}
+
+async function runScenario(id, ev){
+  const btn = ev && ev.target ? ev.target.closest('button') : null;
+  if(btn){ btn.disabled=true; btn.dataset.html=btn.innerHTML; btn.innerHTML='<span class="spin"></span>分析中…'; }
+  try{
+    const data = await api('/api/scenario/run',{method:'POST',body:JSON.stringify({scenario:id})});
+    lastTraces=data.traces; lastAnswer=data.answer; lastEvents=data.modelEvents||[]; currentPlan=data.plan;
+    renderResult(); await loadPlans();
+    toast('方案 '+currentPlan.id+' 已生成并提交，等待技术负责人确认');
+  }catch(e){ toast('运行失败: '+e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.innerHTML=btn.dataset.html; } }
+}
+
+async function runChat(){
+  const text = document.getElementById('dictation').value.trim();
+  if(!text){ toast('请先输入口述内容'); return; }
+  const btn=document.getElementById('chatBtn'); btn.disabled=true; btn.innerHTML='<span class="spin"></span>分析中…';
+  try{
+    const data = await api('/api/assistant/chat',{method:'POST',body:JSON.stringify({text})});
+    lastTraces=data.traces; lastAnswer=data.answer; lastEvents=data.modelEvents||[]; currentPlan=data.plan;
+    renderResult(); await loadPlans();
+    toast('草稿方案 '+currentPlan.id+' 已生成');
+  }catch(e){ toast('运行失败: '+e.message); }
+  finally{ btn.disabled=false; btn.textContent='分析并生成方案'; }
+}
+
+async function loadPlans(){
+  try{
+    const data = await api('/api/plans');
+    const el = document.getElementById('planList');
+    if(!data.plans.length){ el.innerHTML='<div class="muted" style="padding:14px 16px">暂无方案</div>'; return; }
+    el.innerHTML = data.plans.map(p => `
+      <div class="plan-item ${currentPlan&&currentPlan.id===p.id?'active':''}" onclick="openPlan('${esc(p.id)}')">
+        <div class="row" style="justify-content:space-between">
+          <b style="font-size:13px">${esc(p.title||p.scenarioId)}</b>${statusTag(p.status)}
+        </div>
+        <span class="pid">${esc(p.id)} · ${esc(p.createdAt||'')}</span>
+      </div>`).join('');
+  }catch(e){ document.getElementById('planList').innerHTML='<div class="muted" style="padding:14px 16px">加载失败: '+esc(e.message)+'</div>'; }
+}
+
+async function openPlan(id){
+  try{ currentPlan = await api('/api/plans/'+encodeURIComponent(id)); lastTraces=null; lastAnswer=''; renderResult(); loadPlans(); }
+  catch(e){ toast('打开方案失败: '+e.message); }
+}
+
+async function act(action){
+  const actor = (document.getElementById('directorName')?.value || (action==='submit'?'王磊(技术员)':'李建国(技术负责人)')).trim();
+  const comment = document.getElementById('approvalComment')?.value || '';
+  if(action!=='submit' && !confirm('确认执行「'+(action==='approve'?'批准':'驳回')+'」操作？')) return;
+  try{
+    currentPlan = await api(`/api/plans/${encodeURIComponent(currentPlan.id)}/${action}`,
+      {method:'POST',body:JSON.stringify({actor,comment})});
+    renderResult(); loadPlans();
+    toast('操作完成：'+currentPlan.status.chinese);
+  }catch(e){ toast('操作失败: '+e.message); }
+}
+
+function renderResult(){
+  const pane = document.getElementById('resultPane');
+  if(!currentPlan){ pane.innerHTML='<div class="empty">无方案</div>'; return; }
+  const p = currentPlan;
+  const rec = p.recommendation || {};
+  const opt = rec.recommended;
+  let html = '';
+
+  // 审批面板（置顶）
+  html += `<div class="card"><h2>✅ 方案审批 · ${statusTag(p.status)}</h2><div class="body">`;
+  html += `<div class="row" style="justify-content:space-between"><div><b>${esc(p.title)}</b><div class="muted">${esc(p.id)} · 生成于 ${esc(p.createdAt)}</div></div>
+    <a class="btn sm" href="/api/plans/${encodeURIComponent(p.id)}/report" target="_blank">📄 查看 Markdown 方案书</a></div>`;
+  html += `<div class="grid2 mt12"><div><input type="text" id="directorName" placeholder="操作人姓名/角色" value="${p.status==='DRAFT'?'王磊(技术员)':'李建国(技术负责人)'}"></div>
+    <div><input type="text" id="approvalComment" placeholder="审批意见（可选）"></div></div>`;
+  html += `<div class="row mt12">`;
+  if(p.status==='DRAFT' || p.status==='REJECTED') html += `<button class="btn blue" onclick="act('submit')">📤 提交技术负责人</button>`;
+  if(p.status==='SUBMITTED'){
+    html += `<button class="btn green" onclick="act('approve')">✔ 技术负责人批准</button>
+             <button class="btn red" onclick="act('reject')">✘ 驳回</button>`;
+  }
+  html += `</div>`;
+  if(p.events && p.events.length){
+    html += `<ul class="events mt12">` + p.events.map(e => `
+      <li><b>${esc(e.actor)}</b>（${esc(e.role)}）· ${esc(e.action)} ${e.comment?('：'+esc(e.comment)):''}
+        <div class="meta">${esc(e.at)}</div></li>`).join('') + `</ul>`;
+  }
+  html += `</div></div>`;
+
+  // 模型结论
+  if(lastAnswer){
+    html += `<div class="card"><h2>🤖 助手结论（本地替身模型）</h2><div class="body"><div class="answer">${esc(lastAnswer)}</div>`;
+    if(lastEvents&&lastEvents.length) html += `<div class="muted mt8">${lastEvents.map(esc).join('<br>')}</div>`;
+    html += `</div></div>`;
+  }
+
+  // 工具轨迹
+  if(lastTraces && lastTraces.length){
+    html += `<div class="card"><h2>🔧 工具调用轨迹（模型 ↔ 起重性能等工具）</h2><div class="body"><div class="trace">`;
+    html += lastTraces.map(t => `
+      <div class="tstep ${t.error?'err':''}">
+        <div class="thead">
+          <span class="tag INFO">#${t.seq}</span>
+          <span class="tool">${esc(t.tool)}</span>
+          <span class="muted">${esc(TOOL_NAMES[t.tool]||'')} · ${t.elapsedMs}ms${t.error?' · <span style="color:var(--red)">'+esc(t.error)+'</span>':''}</span>
+        </div>
+        <details class="io"><summary>查看入参 / 返回</summary>
+          <pre>ARGS ${esc(JSON.stringify(t.args,null,2))}\n\nRESULT ${esc(JSON.stringify(t.result,null,2))}</pre></details>
+      </div>`).join('');
+    html += `</div></div></div>`;
+  }
+
+  // 推荐方案
+  if(opt){
+    html += `<div class="card"><h2>🏗️ 推荐方案 <span class="tag mode">${esc(opt.modeChinese||opt.mode)}</span>
+        ${opt.feasible?'<span class="tag PASS">硬性校核通过</span>':'<span class="tag FAIL">存在不合格项</span>'}</h2><div class="body">`;
+    html += `<div style="font-weight:600;margin-bottom:10px">${esc(opt.title)}</div>`;
+
+    // 选型表
+    html += `<table class="data"><thead><tr><th>侧别</th><th>吊车</th><th>臂长m</th><th>半径m</th><th>额定t</th><th>计算载荷t</th><th>负荷率</th><th>控制上限</th><th>判定</th></tr></thead><tbody>`;
+    for(const s of opt.selections){
+      const over = s.loadRatio > s.policyLimit + 1e-9;
+      const near = s.loadRatio > s.policyLimit*0.9;
+      const color = over?'var(--red)':near?'var(--amber)':'var(--green)';
+      const w = Math.min(100, s.loadRatio/s.policyLimit*100);
+      html += `<tr>
+        <td>${esc(s.legLabel)}</td><td>${esc(s.craneName)}</td><td>${s.boomLengthM}</td><td>${s.radiusM}</td>
+        <td>${s.ratedCapacityT}</td><td>${s.liftedMassT.toFixed? s.liftedMassT.toFixed(2):s.liftedMassT}</td>
+        <td><div class="row" style="gap:6px"><div class="ratio-bar"><i style="width:${w}%;background:${color}"></i></div><b style="color:${color}">${pct(s.loadRatio)}</b></div></td>
+        <td>${pct(s.policyLimit)}</td>
+        <td>${over?'<span class="tag FAIL">超限</span>':'<span class="tag PASS">满足</span>'}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+
+    // 校核明细
+    html += `<div class="mt12">` + opt.checks.map(c => `
+      <div class="check"><div class="ct">${checkTag(c.status)} ${esc(c.title)}</div><div class="cm">${esc(c.message)}</div></div>`).join('') + `</div>`;
+
+    if(opt.measures && opt.measures.length){
+      html += `<div class="mt12"><b>🛠️ 设计/整改措施（已纳入推荐工况复核）</b><ul class="measures">` +
+        opt.measures.map(m=>`<li>${esc(m)}</li>`).join('') + `</ul></div>`;
+    }
+    if(opt.syncRequirements && opt.syncRequirements.length){
+      html += `<div class="mt12"><b>🔗 双机抬吊同步与管控要求</b><ul class="sync">` +
+        opt.syncRequirements.map(m=>`<li>${esc(m)}</li>`).join('') + `</ul></div>`;
+    }
+    html += `</div></div>`;
+
+    // 初核对照
+    const asIs = rec.asIsRecommended;
+    const asIsFailChecks = asIs && Array.isArray(asIs.checks) ? asIs.checks.filter(c=>c.status==='FAIL') : [];
+    if(asIsFailChecks.length){
+      html += `<div class="card"><h2>🔍 口述原始工况初核（整改前对照）</h2><div class="body">` +
+        asIsFailChecks.map(c=>`<div class="check"><div class="ct">${checkTag(c.status)} ${esc(c.title)}</div><div class="cm">${esc(c.message)}</div></div>`).join('') +
+        `</div></div>`;
+    }
+  }
+  pane.innerHTML = html;
+}
+
+async function loadCatalog(){
+  try{
+    const c = await api('/api/catalog');
+    let msg = '吊车设备库：\n' + c.cranes.map(x=>`· ${x.id} ${x.name}（最大额定 ${x.maxRatedCapacityT}t，臂长 ${x.boomLengthsM.join('/')}m）`).join('\n')
+      + '\n索具：' + c.slings.map(s=>`${s.id}(${s.wllPerLegT}t/肢)`).join('、')
+      + '\n垫板：' + c.pads.map(p=>`${p.id} ${p.lengthM}×${p.widthM}m`).join('、');
+    alert(msg);
+  }catch(e){ toast('加载设备库失败: '+e.message); }
+}
+
+health(); loadPlans();
+</script>
+</body>
+</html>
